@@ -99,6 +99,10 @@ with sync_playwright() as p:
     visit(pg, "#/rankings"); pg.click('[data-tab="kpi"]'); pg.wait_for_timeout(250)
     assert "Kevin Pauga" in pg.locator("#app").inner_text(), "the KPI tab"
     shot(pg, "e-kpi")
+    visit(pg, "#/history"); pg.click('[data-htab="recruiting"]'); pg.wait_for_timeout(250)
+    t = pg.locator("#app").inner_text()
+    assert "Class rankings" in t and "Top classes by season" in t, "recruiting history"
+    shot(pg, "e-recruiting-history"); pg.click('[data-htab="champions"]'); pg.wait_for_timeout(200)
     # Team schedules: four quarters are regulation, so only overtime games say OT.
     t = visit(pg, "#/team/Stanford")
     ots = t.count("OT") + t.count("shootout")

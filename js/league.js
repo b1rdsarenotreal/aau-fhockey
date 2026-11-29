@@ -1,16 +1,16 @@
 // League (dynasty) lifecycle: creating the league, saving results,
 // simulating, adding teams and conferences, and rolling into new seasons.
 
-import { DEFAULT_LOGOS, AAU_LOGO_SET } from './logo-import.js?v=20261128214459';
-import { START_YEAR, CONFERENCES, CONF_LOGO_LINKS, COACHES, SIDES, sideOf, conferencesFor, seedTeams, makeTeam, fillSite } from './data.js?v=20261128214459';
-import { generateSchedule, blankGame, DAY_ORDER, DEFAULT_REG_WEEKS, DEFAULT_TOURNEY_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, PER_WEEK, confWeeksFor, confWeeksMax, confRounds, confSeriesCounts, confTarget } from './schedule.js?v=20261128214459';
-import { simulateGame, estimateHitsErrors, OVR_WEIGHTS } from './sim.js?v=20261128214459';
-import { generatePoll, releaseDuePolls } from './polls.js?v=20261128214459';
-import { replayRatings, ensureBase } from './ratings.js?v=20261128214459';
-import { progress, lockField, postWeeks, allEvents, regWeeksOf, fieldSize, DEFAULT_NCAA, OLD_DEFAULT_NCAA, pickConfHosts, postseasonFinish, citySiteNames, wsTeams } from './postseason.js?v=20261128214459';
-import { isFinal, records, INDEPENDENT } from './standings.js?v=20261128214459';
-import { rng, normal, clamp, hashStr } from './util.js?v=20261128214459';
-import { legacyUnits, recruitingPlan, applyPlan, pipeline, lastYear, unitValue, starsFromRank } from './recruiting.js?v=20261128214459';
+import { DEFAULT_LOGOS, AAU_LOGO_SET } from './logo-import.js?v=20261128230708';
+import { START_YEAR, CONFERENCES, CONF_LOGO_LINKS, COACHES, SIDES, sideOf, conferencesFor, seedTeams, makeTeam, fillSite } from './data.js?v=20261128230708';
+import { generateSchedule, blankGame, DAY_ORDER, DEFAULT_REG_WEEKS, DEFAULT_TOURNEY_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, PER_WEEK, confWeeksFor, confWeeksMax, confRounds, confSeriesCounts, confTarget } from './schedule.js?v=20261128230708';
+import { simulateGame, estimateHitsErrors, OVR_WEIGHTS } from './sim.js?v=20261128230708';
+import { generatePoll, releaseDuePolls } from './polls.js?v=20261128230708';
+import { replayRatings, ensureBase } from './ratings.js?v=20261128230708';
+import { progress, lockField, postWeeks, allEvents, regWeeksOf, fieldSize, DEFAULT_NCAA, OLD_DEFAULT_NCAA, pickConfHosts, postseasonFinish, citySiteNames, wsTeams } from './postseason.js?v=20261128230708';
+import { isFinal, records, INDEPENDENT } from './standings.js?v=20261128230708';
+import { rng, normal, clamp, hashStr } from './util.js?v=20261128230708';
+import { legacyUnits, recruitingPlan, applyPlan, pipeline, lastYear, unitValue, starsFromRank } from './recruiting.js?v=20261128230708';
 
 export const SCHEMA_VERSION = 4;
 
@@ -746,7 +746,7 @@ export function startNextSeason(league) {
   const need = fieldNeed(prev.settings), have = Object.keys(teams).length;
   if (have < need) throw new Error(`The ${need}-team National Tournament field needs at least ${need} teams (there are ${have}). Add teams or make the field smaller in Settings.`);
   const moves = league.draft?.moves || [];
-  const portal = (plan?.entries || []).filter(e => e.to).map(({ id, from, to, pos, share, stars, until }) => ({ id, from, to, pos, share, stars, until }));
+  const portal = (plan?.entries || []).filter(e => e.to).map(({ id, from, to, pos, share, stars, until, reason }) => ({ id, from, to, pos, share, stars, until, reason }));
   const classes = plan ? Object.fromEntries(Object.entries(plan.classes).map(([s, c]) => [s, { stars: c.stars, rank: c.rank, value: c.value }])) : null;
   delete league.draft;
   for (const t of Object.values(teams)) {

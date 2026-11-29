@@ -1,24 +1,24 @@
 // League pages: teams, team profiles, conferences, history, settings.
 
-import { readAauLogos, applyAauLogos, DEFAULT_LOGOS } from './logo-import.js?v=20261128214459';
-import { AAU_SCHOOLS, AAU_CONFERENCES, AAU_PROGRAMS } from './aau-schools.js?v=20261128214459';
-import { realignmentFor, applyRealignment, skipRealignment, JOIN_RATING, onRealignmentLoaded } from './realign.js?v=20261128214459';
-import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, flushSave, cache, team, teamInfo, logoImg, teamOptions, teamHref, confLogo, confHref, confInfo, confColor, imageFileToDataUrl, readableOn, openGame, resultText, periodNote, seasonLabel, seasonSpan } from './ui.js?v=20261128214459';
-import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, confStandings, regSeasonChamp, regSeasonChamps, isIndependent } from './standings.js?v=20261128214459';
-import { ovr } from './sim.js?v=20261128214459';
-import { latestPoll, pollRankMap, pollSizeOf, POLL_SIZES, DEFAULT_POLL_SIZE } from './polls.js?v=20261128214459';
-import { addTeam, removeTeam, renameTeam, addConference, renameConference, deleteConference, rebuildSchedule, startNextSeason, weekName, newLeague, beginOffseason, draftRemoveTeam, draftRestoreTeam, draftWarnings, coachName, coachSchool, hireCoach, newCoach, availableCoaches, backfillHitsErrors, placeRemaining, clearPoints, pointsLeft, migrateLeague, applyAlignment, canApplyAlignment, syncCoachBonus, devTotal, coachResumes, coachPrestige, prestigeLabel, coachBonus, programPrestiges, programLabel, fitLabel, defaultSettings, prestigeOf, syncRecruiting, coachShortlist, hireUnnamed } from './league.js?v=20261128214459';
-import { starsLabel, describeUnit, POS, RATING_LABEL } from './recruiting.js?v=20261128214459';
-import { hotSeat, HEAT } from './hotseat.js?v=20261128214459';
-import { setRating } from './ratings.js?v=20261128214459';
-import { confFormatName, aqConferences, aqMinOf, postseasonFinish, postseasonDetail, postseasonRecord, wsTeams, postWeeks, regWeeksOf, ncaaConfig, ncaaProblems, fieldSize, hasSupers, formatSummary, proposeField, DEFAULT_NCAA, mcwsVenue, allEvents, gameVenue } from './postseason.js?v=20261128214459';
-import { DEFAULT_TOURNEY_WEEKS, DEFAULT_REG_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, confTarget } from './schedule.js?v=20261128214459';
-import { exportLeague, clearLeague } from './store.js?v=20261128214459';
-import { conferencesFor, sideOf } from './data.js?v=20261128214459';
-import { clamp, fmtPct } from './util.js?v=20261128214459';
-import { recordBook, teamPollHistory, headToHead } from './records.js?v=20261128214459';
+import { readAauLogos, applyAauLogos, DEFAULT_LOGOS } from './logo-import.js?v=20261128230708';
+import { AAU_SCHOOLS, AAU_CONFERENCES, AAU_PROGRAMS } from './aau-schools.js?v=20261128230708';
+import { realignmentFor, applyRealignment, skipRealignment, JOIN_RATING, onRealignmentLoaded } from './realign.js?v=20261128230708';
+import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, flushSave, cache, team, teamInfo, logoImg, teamOptions, teamHref, confLogo, confHref, confInfo, confColor, imageFileToDataUrl, readableOn, openGame, resultText, periodNote, seasonLabel, seasonSpan } from './ui.js?v=20261128230708';
+import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, confStandings, regSeasonChamp, regSeasonChamps, isIndependent } from './standings.js?v=20261128230708';
+import { ovr } from './sim.js?v=20261128230708';
+import { latestPoll, pollRankMap, pollSizeOf, POLL_SIZES, DEFAULT_POLL_SIZE } from './polls.js?v=20261128230708';
+import { addTeam, removeTeam, renameTeam, addConference, renameConference, deleteConference, rebuildSchedule, startNextSeason, weekName, newLeague, beginOffseason, draftRemoveTeam, draftRestoreTeam, draftWarnings, coachName, coachSchool, hireCoach, newCoach, availableCoaches, backfillHitsErrors, placeRemaining, clearPoints, pointsLeft, migrateLeague, applyAlignment, canApplyAlignment, syncCoachBonus, devTotal, coachResumes, coachPrestige, prestigeLabel, coachBonus, programPrestiges, programLabel, fitLabel, defaultSettings, prestigeOf, syncRecruiting, coachShortlist, hireUnnamed } from './league.js?v=20261128230708';
+import { starsLabel, describeUnit, POS, RATING_LABEL } from './recruiting.js?v=20261128230708';
+import { hotSeat, HEAT } from './hotseat.js?v=20261128230708';
+import { setRating } from './ratings.js?v=20261128230708';
+import { confFormatName, aqConferences, aqMinOf, postseasonFinish, postseasonDetail, postseasonRecord, wsTeams, postWeeks, regWeeksOf, ncaaConfig, ncaaProblems, fieldSize, hasSupers, formatSummary, proposeField, DEFAULT_NCAA, mcwsVenue, allEvents, gameVenue } from './postseason.js?v=20261128230708';
+import { DEFAULT_TOURNEY_WEEKS, DEFAULT_REG_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, confTarget } from './schedule.js?v=20261128230708';
+import { exportLeague, clearLeague } from './store.js?v=20261128230708';
+import { conferencesFor, sideOf } from './data.js?v=20261128230708';
+import { clamp, fmtPct } from './util.js?v=20261128230708';
+import { recordBook, teamPollHistory, headToHead } from './records.js?v=20261128230708';
 
-const ui = { confFilter: '', ncaaDraft: null, teamSort: { k: 'ovr', dir: -1 }, coachSort: { k: 'now', dir: -1 }, teamTab: 'season', h2hSort: { k: 'g', dir: -1 }, h2hFilter: 'all', memberSort: { k: 'titles', dir: -1 } };
+const ui = { confFilter: '', ncaaDraft: null, teamSort: { k: 'ovr', dir: -1 }, coachSort: { k: 'now', dir: -1 }, teamTab: 'season', histTab: 'champions', recYear: null, h2hSort: { k: 'g', dir: -1 }, h2hFilter: 'all', memberSort: { k: 'titles', dir: -1 } };
 
 // Click-to-sort table headers. `state` is { k, dir }; clicking the sorted
 // column flips the direction, clicking another starts high-to-low (A-Z for text).
@@ -591,6 +591,15 @@ function teamHistoryTab(name, t, history) {
       ${(() => { const pp = programPrestiges(L, { [name]: t })[name]; return `<div class="kpi" title="Program prestige (50 is average): recent winning, National Tournament bids, Final Four trips, titles and final poll ranks, newer seasons counting most. It adds or takes away offseason rating points.">${'<div class="v">'}${pp}</div><div class="l">Prestige · ${programLabel(pp)}</div></div>`; })()}
     </div></div>
     <div class="card" style="margin-top:16px"><h2>Dynasty record</h2><div class="table-wrap"><table><thead><tr><th>Season</th><th>Conference</th><th>Coach</th><th class="num">Record</th><th class="num">Conf</th><th>Conference finish</th><th>Postseason</th><th class="num">Final rank</th></tr></thead><tbody>       ${history.map(([y, h]) => `<tr><td>${seasonLabel(y)}</td><td>${(() => { const c = ctx.league.seasons[y].teams[name].conference; return `<a class="conf-cell" href="${confHref(c)}">${confLogo(c, 18)}<span>${esc(c)}</span></a>`; })()}</td><td>${coachLink(ctx.league.seasons[y].teams[name].coachId) || '—'}</td><td class="num">${h.rec.w}-${h.rec.l}</td><td class="num">${h.rec.cw}-${h.rec.cl}</td><td>${h.pos ? `${h.pos} of ${h.confSize}` : ''}${h.regChamp ? ` <span class="badge">Reg. season ${h.regShared ? 'co-champ' : 'champ'}</span>` : ''}${h.tChamp ? ' <span class="badge gold">Tournament champ</span>' : ''}</td><td>${finishCell(y, h)}</td><td class="num">${h.finalRank ?? '<span class="muted">NR</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+    ${(() => {
+      const rows = history.map(([y]) => [y, ctx.league.seasons[y]?.recruiting]).filter(([, rc]) => rc?.classes?.[name]);
+      if (!rows.length) return '';
+      const list = l => l.join('<br>') || '<span class="muted">—</span>';
+      return `<div class="card" style="margin-top:16px"><h2>Recruiting</h2><div class="table-wrap"><table><thead><tr><th>Season</th><th>Class</th><th class="num">Rank</th><th class="num" title="Rating points the class adds over its four years">Value</th><th>Transfers in</th><th>Transfers out</th></tr></thead><tbody>${rows.map(([y, rc]) => {
+        const c = rc.classes[name], n = Object.keys(rc.classes).length, p = rc.portal || [];
+        return `<tr><td>${seasonLabel(y)}</td><td class="stars">${starsLabel(c.stars)}</td><td class="num">${c.rank} <span class="muted small">of ${n}</span></td><td class="num">${c.value ?? ''}</td><td class="small">${list(p.filter(e => e.to === name).map(e => `${starsLabel(e.stars)} ${POS[e.pos]} from ${esc(e.from)}`))}</td><td class="small">${list(p.filter(e => e.from === name).map(e => `${starsLabel(e.stars)} ${POS[e.pos]} to ${esc(e.to || '—')}`))}</td></tr>`;
+      }).join('')}</tbody></table></div><p class="small muted">The class each season and its portal moves, saved when the season started (History → Recruiting has every school's).</p></div>`;
+    })()}
     <div class="card" style="margin-top:16px"><h2>Ranking history</h2>
       <div class="kpis kpis-sm">
         ${kpi(`${sum('ranked')}<span class="kpi-sep">/</span>${sum('polls')}`, 'Polls ranked')}${kpi(sum('at1'), 'Polls at #1')}${kpi(Number.isFinite(best) ? '#' + best : '—', 'Highest rank')}
@@ -1065,10 +1074,13 @@ export function renderConferencePage(c) {
 
 // ---------- History ----------
 
+const histTabs = () => $$('[data-htab]').forEach(a => (a.onclick = e => { e.preventDefault(); ui.histTab = a.dataset.htab; renderHistory(); }));
 export function renderHistory() {
+  const tabs = `<div class="steps">${[['champions', 'Champions'], ['recruiting', 'Recruiting']].map(([k, l]) => `<a href="#/history" data-htab="${k}" class="${ui.histTab === k ? 'active' : ''}">${l}</a>`).join('')}</div>`;
+  if (ui.histTab === 'recruiting') return renderRecruitingHistory(tabs);
   const years = Object.keys(ctx.league.seasons).map(Number).sort((a, b) => b - a);
-  app.innerHTML = `<div class="section-head"><h1>Dynasty history</h1></div>
-    <div class="card"><div class="table-wrap"><table><thead><tr><th>Season</th><th>National champion</th><th>Runner-up</th><th>Final Four</th><th>Final top 5</th><th>Conference tournament champions</th></tr></thead><tbody>
+  app.innerHTML = `<div class="section-head"><h1>Dynasty history</h1></div>${tabs}
+    <div class="card" style="margin-top:12px"><div class="table-wrap"><table><thead><tr><th>Season</th><th>National champion</th><th>Runner-up</th><th>Final Four</th><th>Final top 5</th><th>Conference tournament champions</th></tr></thead><tbody>
     ${years.map(y => {
       const se = ctx.league.seasons[y], p = se.post || {};
       const top5 = se.polls?.final?.ranks.slice(0, 5).map(x => x.team) || [];
@@ -1076,6 +1088,39 @@ export function renderHistory() {
         <td class="small">${wsTeams(se).map(esc).join(', ')}</td><td class="small">${top5.map((t, i) => `${i + 1}. ${esc(t)}`).join('<br>')}</td>
         <td class="small">${Object.values(p.confT || {}).map(ev => `${esc(ev.conf)}: ${esc(ev.champion || '—')}`).join('<br>')}</td></tr>`;
     }).join('')}</tbody></table></div></div>`;
+  histTabs();
+}
+
+// Recruiting history (the owner's ask, Nov. 2026): every season's class
+// rankings and transfer portal, as saved when the season started
+// (season.recruiting; seasons played before recruiting were filled in).
+function renderRecruitingHistory(tabs) {
+  const L = ctx.league;
+  const years = Object.keys(L.seasons).map(Number).filter(y => L.seasons[y].recruiting?.classes).sort((a, b) => b - a);
+  const head = `<div class="section-head"><h1>Dynasty history</h1></div>${tabs}`;
+  if (!years.length) { app.innerHTML = `${head}<div class="empty">No recruiting classes yet.</div>`; histTabs(); return; }
+  const y = years.includes(ui.recYear) ? ui.recYear : years[0], se = L.seasons[y], rc = se.recruiting;
+  const info = s => se.teams[s] || teamInfo(s);
+  const tm = s => (s ? `<span class="team">${info(s) ? logoImg(info(s), 18) : ''}<a href="${teamHref(s)}">${esc(s)}</a></span>` : '<span class="muted">—</span>');
+  const cls = Object.entries(rc.classes).sort((a, b) => a[1].rank - b[1].rank);
+  const row = ([s, c]) => `<tr><td class="num">${c.rank}</td><td>${tm(s)}</td><td>${se.teams[s] ? confLogo(se.teams[s].conference, 18) : ''}</td><td class="stars">${starsLabel(c.stars)}</td><td class="num">${c.value ?? ''}</td></tr>`;
+  const portal = rc.portal || [];
+  const top = years.map(x => [x, Object.entries(L.seasons[x].recruiting.classes).sort((a, b) => a[1].rank - b[1].rank).slice(0, 3)]);
+  const tens = {};
+  for (const x of years) for (const [s, c] of Object.entries(L.seasons[x].recruiting.classes)) if (c.rank <= 10) tens[s] = (tens[s] || 0) + 1;
+  const leaders = Object.entries(tens).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+  app.innerHTML = `${head}
+    <div class="card" style="margin-top:12px"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">${seasonLabel(y)} recruiting</h2><span class="spacer"></span><label class="field" style="margin:0">Season <select id="rec-year">${years.map(x => `<option value="${x}" ${x === y ? 'selected' : ''}>${seasonLabel(x)}</option>`).join('')}</select></label></div>
+      ${rc.past ? `<p class="small muted" style="margin:0 0 8px">Filled in: ${y === years[years.length - 1] ? 'the dynasty\'s first classes, matched to each team\'s talent when it began' : 'this season was played before recruiting, so its classes were worked out from the season before'}. Portal moves weren't tracked.</p>` : ''}
+      <div class="recruit-grid"><section><h3>Class rankings</h3><div class="table-wrap"><table class="rec-table"><thead><tr><th class="num">#</th><th>School</th><th>Conf</th><th>Class</th><th class="num" title="Rating points the class adds over its four years">Value</th></tr></thead><tbody>${cls.slice(0, 25).map(row).join('')}</tbody></table></div>${cls.length > 25 ? `<details><summary class="small">All ${cls.length} classes</summary><div class="table-wrap"><table class="rec-table"><tbody>${cls.slice(25).map(row).join('')}</tbody></table></div></details>` : ''}</section>
+      <section><h3>Transfer portal</h3>${portal.length ? `<div class="table-wrap"><table class="rec-table"><thead><tr><th>Rating</th><th>Player</th><th>From</th><th>To</th></tr></thead><tbody>${portal.map(e => `<tr><td class="stars">${starsLabel(e.stars)}</td><td>${POS[e.pos]} <span class="muted small">(${RATING_LABEL[e.pos]} ${e.share}, through ${e.until})</span>${e.reason ? `<div class="small muted">${esc(e.reason)}</div>` : ''}</td><td>${tm(e.from)}</td><td>${tm(e.to)}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted small">${rc.past ? 'Not tracked for this season.' : 'Nobody moved through the portal.'}</p>`}</section></div></div>
+    <div class="recruit-grid" style="margin-top:16px">
+      <div class="card"><h2>Top classes by season</h2><div class="table-wrap"><table class="rec-table"><thead><tr><th>Season</th><th>No. 1</th><th>No. 2</th><th>No. 3</th></tr></thead><tbody>${top.map(([x, l]) => `<tr><td><a href="#/history" data-recyear="${x}">${seasonLabel(x)}</a></td>${l.map(([s, c]) => `<td>${tm(s)} <span class="stars small">${starsLabel(c.stars)}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><h2>Most top-10 classes</h2><div class="table-wrap"><table class="rec-table"><thead><tr><th>School</th><th class="num">Top 10</th><th class="num">No. 1</th></tr></thead><tbody>${leaders.map(([s, n]) => `<tr><td>${tm(s)}</td><td class="num">${n}</td><td class="num">${years.filter(x => L.seasons[x].recruiting.classes[s]?.rank === 1).length}</td></tr>`).join('')}</tbody></table></div></div></div>
+    ${L.draft?.plan ? `<p class="small muted" style="margin-top:12px">The ${seasonLabel(L.draft.year)} classes are on the Offseason page; they're saved here when the season starts.</p>` : ''}`;
+  histTabs();
+  $('#rec-year').onchange = e => { ui.recYear = Number(e.target.value); renderHistory(); };
+  $$('[data-recyear]').forEach(a => (a.onclick = e => { e.preventDefault(); ui.recYear = Number(a.dataset.recyear); renderHistory(); window.scrollTo(0, 0); }));
 }
 
 // ---------- Settings ----------

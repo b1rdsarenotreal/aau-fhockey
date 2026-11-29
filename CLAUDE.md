@@ -158,6 +158,12 @@ to those repos, and theirs aren't ported here, unless the owner asks.
   Saves from before, and new dynasties, get past classes
   (`backfillRecruiting`, `recruitVersion` 1). The team page shows the roster
   pipeline.
+  Every season keeps its recruiting (`season.recruiting`: each class's
+  stars, rank and value, and the portal moves with their reasons, saved as
+  the season starts): History → Recruiting shows any season's class
+  rankings and portal, the top classes by season and the most top-10
+  classes, and a team's Program history has a Recruiting card (the owner's
+  ask, Nov. 2026).
 - The KPI (`kpi` in `js/standings.js`, the owner's ask, Nov. 2026): every
   match is worth -1 to +1 by opponent strength, site and margin
   (`KPI_MARGIN`), averaged. It has a Rankings tab, and Settings can make it

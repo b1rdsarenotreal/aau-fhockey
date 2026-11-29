@@ -421,6 +421,7 @@ console.log(`${n} checks ok in ${Date.now() - t0} ms`);
   const s1 = LG.startNextSeason(Lr);
   assert.ok(Object.values(s1.teams).every(t => t.units.some(u => u.year === y0 + 1 && u.kind === 'class') && t.units.every(u => RC.lastYear(u) >= y0 + 1)), 'the new class in, the seniors out');
   assert.ok(s1.recruiting?.classes && Array.isArray(s1.recruiting.portal));
+  assert.ok(s1.recruiting.portal.every(e => e.reason && e.to), 'each season keeps its portal moves');
   // An older save gets its past classes, ranked, from the season before.
   const old = JSON.parse(JSON.stringify(Lr));
   for (const se of Object.values(old.seasons)) { delete se.recruiting; for (const t of Object.values(se.teams)) delete t.units; }
