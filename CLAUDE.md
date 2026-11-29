@@ -141,6 +141,28 @@ to those repos, and theirs aren't ported here, unless the owner asks.
   (`AAU_PROGRAMS`), at `JOIN_RATING` (60) with their venue and logo; new
   conferences get their logo; empty ones can be retired. Applied or skipped
   is kept in `league.realign[planId]`.
+- Recruiting, the transfer portal and the coaching search (`js/recruiting.js`,
+  ported from the owner's MCS Dynasty, Nov. 2026): every team carries
+  recruiting classes and transfers (`t.units`; a class adds 35% as freshmen,
+  70% as sophomores, all of it after that, and graduates after four). Each
+  offseason (`syncRecruiting`) every school signs a class (program prestige,
+  coach, last season's record, hotbed states, its current level
+  `LEVEL_PULL` so the AAU's Division I to III spread holds, and luck; stars
+  by rank), players enter the portal and land at programs that fit, and
+  ratings move `REC.pull` toward what the pipeline supports; development
+  points (`devPoints`, `DEV_DRIFT`, the coach) are placed on top. The
+  commissioner can set a class's stars or send a transfer elsewhere
+  (`draft.recruit`). An open job gets a shortlist (`coachShortlist`:
+  step-up head coaches, available coaches, unnamed assistants and a
+  small-school winner; `hireUnnamed`, pedigree in `coach.seed`, `prestigeOf`).
+  Saves from before, and new dynasties, get past classes
+  (`backfillRecruiting`, `recruitVersion` 1). The team page shows the roster
+  pipeline.
+- The KPI (`kpi` in `js/standings.js`, the owner's ask, Nov. 2026): every
+  match is worth -1 to +1 by opponent strength, site and margin
+  (`KPI_MARGIN`), averaged. It has a Rankings tab, and Settings can make it
+  the selection index (`settings.index` 'kpi', `usesKpi`; `rating()` then
+  returns it, the committee keeping its tiers).
 
 ## Before every commit
 

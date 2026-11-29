@@ -1232,3 +1232,16 @@ button.bx-sg:hover { border-color: var(--muted); }
 .tp-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 14px; }
 .tp-pair { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tp-pair select { max-width: 170px; }
+
+/* Recruiting, the portal and the coaching shortlist (from MCS Dynasty, Nov. 2026) */
+.recruit-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.recruit-grid > section { min-width: 0; }
+.recruit-grid h3 { margin: 0 0 8px; }
+.rec-table { width: 100%; }
+.rec-table td, .rec-table th { padding: 4px 6px; }
+.rec-table select { max-width: 150px; }
+.rec-table .team, .team-pipeline .team { display: inline-flex; gap: 6px; align-items: center; }
+.stars { color: #d9a400; letter-spacing: -1px; white-space: nowrap; }
+.rec-line { margin-top: 2px; white-space: nowrap; }
+.job .job-short { grid-column: 1 / -1; margin-top: 2px; }
+.short-list .badge { font-size: 11px; }
