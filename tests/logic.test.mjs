@@ -407,6 +407,7 @@ console.log(`${n} checks ok in ${Date.now() - t0} ms`);
   assert.equal(ST.indexName(s0), 'KPI');
   assert.equal(ST.rating(s0)[top].rank, 1);
   s0.settings.index = was;
+  { const PS = await import('../js/postseason.js'); assert.equal(PS.committeeSheet(s0).stat[top].kpiRank, 1); assert.ok(PS.COMMITTEE_TIERS[1].items.some(([k]) => k === 'kpi'), 'the KPI is a Tier 2 criterion'); }
   // The offseason: classes, the portal and development on top.
   const d = LG.beginOffseason(Lr);
   assert.ok(d.plan && Object.keys(d.plan.classes).length === n0, 'every team signs a class');
