@@ -170,6 +170,16 @@ to those repos, and theirs aren't ported here, unless the owner asks.
   the selection index (`settings.index` 'kpi', `usesKpi`; `rating()` then
   returns it, the committee keeping its tiers). Otherwise it's a Tier 2
   criterion of the committee (`kpiRank` in `committeeSheet`, the owner's ask).
+- Custom conference tournaments (Dec. 2026, the owner's ask): brackets
+  built in AAU Dynasty's bracket editor (IndexedDB `aau-brackets`, read
+  by `js/bracket-library.js`, never created here; schema and resolver in
+  `js/custom-bracket.js`, a verbatim copy of the hub's
+  `js/bracket-core.js`) show under "Bracket editor" in each conference's
+  format pick (Standings → Commissioner, Postseason) when they fit the
+  conference. Picking one copies it into `settings.customBrackets`
+  (format 'custom:<id>', size fixed to the bracket's teams); the event is
+  `kind: 'custom'` (pools, `final`, `flipOf`), drawn by
+  `customBracketView` as pool tables and day columns.
 
 ## Before every commit
 
