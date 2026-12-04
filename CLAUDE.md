@@ -88,6 +88,12 @@ to those repos, and theirs aren't ported here, unless the owner asks.
   doubled); when it can't (an 8-team single round robin, for one), the
   conference gets the plain round robin. `season.partnerConfs` lists the
   conferences scheduled in pairs.
+  Partners carry from year to year (the owner's ask, Dec. 2026): building a
+  schedule keeps the distance pairs it used (`keepPartners`,
+  `settings.partnersKept[conf]`), and the next season reuses them while the
+  same schools are left to pair; a school joining or leaving pairs the
+  conference again. Renaming a school or conference carries its partners
+  (`renamePartnerTeam`; `renameConference` moves the conference's settings).
 - Conference home and away (`js/homeaway.js`, the owner's rule, Nov. 2026):
   no team plays more than two conference weekends in a row away (`MAX_AWAY`)
   or three at home (`MAX_HOME`); a week without a conference match ends a

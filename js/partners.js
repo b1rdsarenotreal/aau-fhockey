@@ -15,8 +15,8 @@
 // conference. The schedule uses them when each team plays everyone at least
 // once and at most twice; otherwise it falls back to the plain round robin.
 
-import { cityPoint, miles } from './geo.js?v=20261203201316';
-import { shuffle } from './util.js?v=20261203201316';
+import { cityPoint, miles } from './geo.js?v=20261203213755';
+import { shuffle } from './util.js?v=20261203213755';
 
 const KEY = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
@@ -72,9 +72,37 @@ export function partnersOf(season, conf, list) {
     if (a !== b && set.has(a) && set.has(b) && !used.has(a) && !used.has(b)) { pairs.push([a, b]); used.add(a); used.add(b); }
   }
   for (const t of season.settings?.partnerSolos?.[conf] || []) if (set.has(t) && !used.has(t)) { solos.push(t); used.add(t); }
-  const auto = autoPartners(list.filter(t => !used.has(t)), season.teams);
+  const rest = list.filter(t => !used.has(t));
+  const auto = keptPartners(season, conf, rest) || autoPartners(rest, season.teams);
   if (auto.solo) solos.push(auto.solo);
-  return { pairs: [...pairs, ...auto.pairs], solos, solo: solos[0] || null };
+  return { pairs: [...pairs, ...auto.pairs], solos, solo: solos[0] || null, rest, auto };
+}
+
+// Travel partners carry from year to year (the owner's ask, Dec. 2026): the
+// pairs a schedule was built with are kept (settings.partnersKept[conf], the
+// schools paired by distance and how they were paired), and the next season
+// uses them again as long as the same schools are left to pair. A school
+// joining or leaving pairs the conference again by distance; the
+// commissioner's own pairs always come first.
+function keptPartners(season, conf, rest) {
+  const k = season.settings?.partnersKept?.[conf];
+  if (!k || !Array.isArray(k.members)) return null;
+  const a = [...rest].sort();
+  if (a.length !== k.members.length || a.some((t, i) => t !== k.members[i])) return null;
+  return { pairs: (k.pairs || []).map(p => [...p]), solo: k.solo || null };
+}
+// partnersOf, saving the distance pairs it used for next season.
+export function keepPartners(season, conf, list) {
+  const p = partnersOf(season, conf, list);
+  if (!p || !season.settings) return p;
+  (season.settings.partnersKept ||= {})[conf] = { members: [...p.rest].sort(), pairs: p.auto.pairs.map(x => [...x]), solo: p.auto.solo || null };
+  return p;
+}
+// A school renamed: its name in the commissioner's pairs and the kept ones.
+export function renamePartnerTeam(settings, swap) {
+  for (const c of Object.keys(settings?.partners || {})) settings.partners[c] = settings.partners[c].map(x => x.map(swap));
+  for (const c of Object.keys(settings?.partnerSolos || {})) settings.partnerSolos[c] = settings.partnerSolos[c].map(swap);
+  for (const k of Object.values(settings?.partnersKept || {})) { k.members = (k.members || []).map(swap).sort(); k.pairs = (k.pairs || []).map(x => x.map(swap)); if (k.solo) k.solo = swap(k.solo); }
 }
 
 // Circle-method round robin of units (null = bye), in shuffled order.

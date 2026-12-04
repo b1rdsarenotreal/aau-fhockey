@@ -1,16 +1,17 @@
 // League (dynasty) lifecycle: creating the league, saving results,
 // simulating, adding teams and conferences, and rolling into new seasons.
 
-import { DEFAULT_LOGOS, AAU_LOGO_SET } from './logo-import.js?v=20261203201316';
-import { START_YEAR, CONFERENCES, CONF_LOGO_LINKS, COACHES, SIDES, sideOf, conferencesFor, seedTeams, makeTeam, fillSite } from './data.js?v=20261203201316';
-import { generateSchedule, blankGame, DAY_ORDER, DEFAULT_REG_WEEKS, DEFAULT_TOURNEY_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, PER_WEEK, confWeeksFor, confWeeksMax, confRounds, confSeriesCounts, confTarget } from './schedule.js?v=20261203201316';
-import { simulateGame, estimateHitsErrors, OVR_WEIGHTS } from './sim.js?v=20261203201316';
-import { generatePoll, releaseDuePolls } from './polls.js?v=20261203201316';
-import { replayRatings, ensureBase } from './ratings.js?v=20261203201316';
-import { progress, lockField, postWeeks, allEvents, regWeeksOf, fieldSize, DEFAULT_NCAA, OLD_DEFAULT_NCAA, pickConfHosts, postseasonFinish, citySiteNames, wsTeams } from './postseason.js?v=20261203201316';
-import { isFinal, records, INDEPENDENT } from './standings.js?v=20261203201316';
-import { rng, normal, clamp, hashStr } from './util.js?v=20261203201316';
-import { legacyUnits, recruitingPlan, applyPlan, pipeline, lastYear, unitValue, starsFromRank } from './recruiting.js?v=20261203201316';
+import { DEFAULT_LOGOS, AAU_LOGO_SET } from './logo-import.js?v=20261203213755';
+import { START_YEAR, CONFERENCES, CONF_LOGO_LINKS, COACHES, SIDES, sideOf, conferencesFor, seedTeams, makeTeam, fillSite } from './data.js?v=20261203213755';
+import { generateSchedule, blankGame, DAY_ORDER, DEFAULT_REG_WEEKS, DEFAULT_TOURNEY_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, PER_WEEK, confWeeksFor, confWeeksMax, confRounds, confSeriesCounts, confTarget } from './schedule.js?v=20261203213755';
+import { simulateGame, estimateHitsErrors, OVR_WEIGHTS } from './sim.js?v=20261203213755';
+import { generatePoll, releaseDuePolls } from './polls.js?v=20261203213755';
+import { replayRatings, ensureBase } from './ratings.js?v=20261203213755';
+import { progress, lockField, postWeeks, allEvents, regWeeksOf, fieldSize, DEFAULT_NCAA, OLD_DEFAULT_NCAA, pickConfHosts, postseasonFinish, citySiteNames, wsTeams } from './postseason.js?v=20261203213755';
+import { isFinal, records, INDEPENDENT } from './standings.js?v=20261203213755';
+import { rng, normal, clamp, hashStr } from './util.js?v=20261203213755';
+import { renamePartnerTeam } from './partners.js?v=20261203213755';
+import { legacyUnits, recruitingPlan, applyPlan, pipeline, lastYear, unitValue, starsFromRank } from './recruiting.js?v=20261203213755';
 
 export const SCHEMA_VERSION = 4;
 
@@ -218,6 +219,7 @@ export function renameTeam(league, season, from, to) {
     if (post.field) for (const f of post.field) f.team = swap(f.team);
     post.champion = swap(post.champion); post.runnerUp = swap(post.runnerUp);
     for (const c of Object.keys(s.confHosts || {})) s.confHosts[c] = swap(s.confHosts[c]);
+    renamePartnerTeam(s.settings, swap);
   }
 }
 
@@ -250,6 +252,9 @@ export function renameConference(league, from, to) {
   for (const s of Object.values(league.seasons)) {
     for (const t of Object.values(s.teams)) if (t.conference === from) t.conference = to;
     if (s.settings.confTourney?.[from] != null) { s.settings.confTourney[to] = s.settings.confTourney[from]; delete s.settings.confTourney[from]; }
+    // The conference's other settings (format, days, travel partners) and its tournament host go with it.
+    for (const k of ['confFormat', 'confWeekend', 'partners', 'partnerSolos', 'partnersOff', 'partnersKept']) { const o = s.settings[k]; if (o?.[from] != null) { o[to] = o[from]; delete o[from]; } }
+    if (s.confHosts?.[from] != null) { s.confHosts[to] = s.confHosts[from]; delete s.confHosts[from]; }
     for (const k of ['regChamps', 'autoBids']) if (s.overrides?.[k]?.[from]) { s.overrides[k][to] = s.overrides[k][from]; delete s.overrides[k][from]; }
     if (s.post?.confT?.[from]) { s.post.confT[to] = { ...s.post.confT[from], conf: to }; delete s.post.confT[from]; }
     for (const f of s.post?.field || []) if (f.conf === from) f.conf = to;

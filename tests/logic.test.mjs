@@ -467,3 +467,27 @@ console.log(`${n} checks ok in ${Date.now() - t0} ms`);
   assert.equal(!!ifn, ST.winnerOf(ch) !== evD.nodes.find(n => n.code === 'W-Final').winner, 'the if-necessary game only when needed');
   console.log('  custom brackets ok');
 }
+
+// Travel partners carry from year to year while a conference doesn't change
+// (the owner's ask, Dec. 2026), and follow a renamed school or conference.
+{ const LG = await import('../js/league.js'), P = await import('../js/partners.js');
+  const L = LG.newLeague(), s = LG.currentSeason(L);
+  const conf = Object.keys(s.settings.partnersKept || {}).find(c => (s.settings.partnersKept[c].pairs || []).length >= 2);
+  assert.ok(conf, 'the schedule keeps the pairs it used');
+  const list = Object.values(s.teams).filter(t => t.conference === conf).map(t => t.school);
+  const before = JSON.stringify(P.partnersOf(s, conf, list).pairs);
+  const next = LG.newSeason(s.year + 1, s.teams, s.settings);
+  assert.equal(JSON.stringify(P.partnersOf(next, conf, list).pairs), before, 'the same pairs next season');
+  const t0 = list[0], city = s.teams[t0].city;
+  s.teams[t0].city = s.teams[list[list.length - 1]].city; // distances change, the kept pairs don't
+  assert.equal(JSON.stringify(P.partnersOf(s, conf, list).pairs), before);
+  s.teams[t0].city = city;
+  const fewer = list.slice(1), p2 = P.partnersOf(s, conf, fewer); // a school leaves: paired again
+  assert.ok(p2.pairs.flat().every(t => fewer.includes(t)) && p2.pairs.flat().length + p2.solos.length === fewer.length);
+  LG.renameTeam(L, s, t0, `${t0} X`);
+  LG.renameConference(L, conf, `${conf} Y`);
+  assert.ok(s.settings.partnersKept[`${conf} Y`] && !s.settings.partnersKept[conf], 'kept pairs follow the conference');
+  const list2 = list.map(t => (t === t0 ? `${t0} X` : t));
+  assert.equal(JSON.stringify(P.partnersOf(s, `${conf} Y`, list2).pairs), before.replaceAll(JSON.stringify(t0), JSON.stringify(`${t0} X`)), 'and the renamed school');
+  console.log('  travel partners carry over ok');
+}

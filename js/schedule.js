@@ -20,11 +20,11 @@
 // When `prev` (last season) is given, conference opponents who met last year
 // swap home and away.
 
-import { isIndependent } from './standings.js?v=20261203201316';
-import { cityPoint, miles } from './geo.js?v=20261203201316';
-import { rng, shuffle, hashStr } from './util.js?v=20261203201316';
-import { spreadConfHomes } from './homeaway.js?v=20261203201316';
-import { partnersOf, partnerRounds } from './partners.js?v=20261203201316';
+import { isIndependent } from './standings.js?v=20261203213755';
+import { cityPoint, miles } from './geo.js?v=20261203213755';
+import { rng, shuffle, hashStr } from './util.js?v=20261203213755';
+import { spreadConfHomes } from './homeaway.js?v=20261203213755';
+import { keepPartners, partnerRounds } from './partners.js?v=20261203213755';
 
 export const DEFAULT_REG_WEEKS = 10;
 export const DEFAULT_TOURNEY_WEEKS = 0; // kept for older code paths: no invitationals
@@ -360,7 +360,7 @@ function drawSchedule(season, seed, prev) {
     // Travel partners when the conference has them: a pair visits a pair for
     // the weekend (two matches each); else the plain round robin.
     const T = confTarget(list.length, season.settings?.confMatches ?? DEFAULT_CONF_MATCHES);
-    const pr = partnerRounds(list, partnersOf(season, conf, list), T, r, prefer);
+    const pr = partnerRounds(list, keepPartners(season, conf, list), T, r, prefer);
     if (pr && pr.length <= confWeeks * PER_WEEK) season.partnerConfs.push(conf);
     const rounds = pr && pr.length <= confWeeks * PER_WEEK ? pr : confRounds(list, confWeeks * PER_WEEK, r, season.settings?.confMatches ?? DEFAULT_CONF_MATCHES, prefer);
     const weeksNeeded = Math.ceil(rounds.length / PER_WEEK);
