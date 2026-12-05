@@ -138,6 +138,8 @@ to those repos, and theirs aren't ported here, unless the owner asks.
   the Metro), are in the Add team pick
   (`AAU_SCHOOLS`, `crop: 4`: ESPN logos, `AAU_PROGRAMS` venues for the
   sports each plays, coaches added by hand), not in the starting league.
+  Oklahoma, Oklahoma State and North Texas (`crop: 5`, the owner's ask,
+  Dec. 2026) are there the same way, listed in the Southwest Conference.
 - Realignment from AAU Dynasty (`js/realign.js`, Nov. 2026): the hub's
   Realignment page leaves a plan in IndexedDB `aau-realignment` (read
   when the app loads or comes back into view, never created here); the

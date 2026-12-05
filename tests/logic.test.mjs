@@ -491,3 +491,23 @@ console.log(`${n} checks ok in ${Date.now() - t0} ms`);
   assert.equal(JSON.stringify(P.partnersOf(s, `${conf} Y`, list2).pairs), before.replaceAll(JSON.stringify(t0), JSON.stringify(`${t0} X`)), 'and the renamed school');
   console.log('  travel partners carry over ok');
 }
+
+// Up to 16 teams a region (the owner's ask, Dec. 2026): a field of four
+// regions plays through to a champion, no team twice in a day.
+{ const LG = await import('../js/league.js'), D = await import('../js/data.js'), PS = await import('../js/postseason.js');
+  assert.deepEqual(PS.ncaaProblems({ regionals: 4, perRegional: 16, wsSize: 4 }, 72), []);
+  assert.ok(PS.ncaaProblems({ regionals: 4, perRegional: 17, wsSize: 4 }, 90).length);
+  for (const per of [12]) {
+    const teams = D.seedTeams('women'), base = Object.values(teams);
+    for (let i = 0; Object.keys(teams).length < 4 * per + 4; i++) { const t = base[i % base.length]; teams[`${t.school} B${i}`] = { ...JSON.parse(JSON.stringify(t)), school: `${t.school} B${i}`, coachId: null }; }
+    const L = LG.newLeague({ side: 'women', teams }), s = LG.currentSeason(L);
+    s.settings.ncaa = { ...(s.settings.ncaa || {}), regionals: 4, perRegional: per, wsSize: 4 };
+    LG.simGames(s, () => true, { autoLock: true });
+    assert.equal(s.phase, 'complete'); assert.equal(s.post.field.length, 4 * per);
+    const reg = s.games.filter(g => g.type === 'regional');
+    assert.equal(reg.length, 4 * (per - 1), `${per} a region: every round played`);
+    const seen = new Set();
+    for (const g of reg) for (const t of [g.home, g.away]) { const k = `${t}|${g.week}|${g.day}`; assert.ok(!seen.has(k), `${t} twice on week ${g.week} ${g.day}`); seen.add(k); }
+  }
+  console.log('  up to 16 a region ok');
+}
